@@ -34,6 +34,7 @@
 		"@libsql/client": "^0.17.4",
 		"@octokit/app": "^16.1.2",
 		"es6-crawler-detect": "^4.0.2",
+		"ioredis": "^5.11.1",
 		"nodemailer": "^9.0.3",
 		"sql-template-tag": "^5.2.1"
 	}
