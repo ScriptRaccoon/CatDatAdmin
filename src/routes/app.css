@@ -1,4 +1,182 @@
+/* global stuff */
+
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
 body {
-	background-color: black;
-	color: white;
+	--bg-color: #121216;
+	--secondary-bg-color: #262626;
+	--text-color: #fff;
+	--secondary-text-color: #999;
+	--outline-color: #aaa;
+	--heading-color: #87ceeb;
+	--button-color: #375886;
+	--button-text-color: #fff;
+	--success-color: #31cd31;
+	--error-color: #ed3e2b;
+}
+
+/* body */
+
+body {
+	font-family:
+		'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode',
+		Geneva, Verdana, sans-serif;
+	font-size: 1.125rem;
+	background-color: var(--bg-color);
+	color: var(--text-color);
+	line-height: 1.5;
+}
+
+/* headings */
+
+h1,
+h2,
+h3 {
+	line-height: 1.2;
+	font-weight: 500;
+	color: var(--heading-color);
+}
+
+h1 {
+	font-size: 1.875rem;
+}
+
+h2 {
+	font-size: 1.45rem;
+	margin-block: 2rem 1rem;
+}
+
+header {
+	margin-block: 2rem 1rem;
+	display: flex;
+	justify-content: space-between;
+}
+
+/* various elements */
+
+p {
+	margin-block: 1rem;
+}
+
+a {
+	color: inherit;
+	text-underline-offset: 2px;
+	text-decoration-thickness: 1px;
+	text-decoration-color: var(--outline-color);
+}
+
+a:focus-visible {
+	outline: 1px solid var(--text-color);
+	outline-offset: 2px;
+}
+
+strong {
+	font-weight: 600;
+}
+
+ul {
+	padding-left: 1.5rem;
+
+	li::marker {
+		color: var(--secondary-text-color);
+	}
+}
+
+/* interactive elements */
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	background: none;
+	border: none;
+	color: inherit;
+}
+
+textarea {
+	resize: vertical;
+}
+
+input[type='text'],
+input[type='search'],
+input[type='password'],
+textarea,
+select {
+	padding: 0.25rem 0.75rem;
+	border-radius: 0.4rem;
+	outline: none;
+	border: 1px solid var(--outline-color);
+
+	&:focus-visible {
+		border-color: var(--text-color);
+		background-color: var(--secondary-bg-color);
+	}
+
+	&[aria-invalid='true'] {
+		border-color: var(--error-color);
+	}
+}
+
+button:not(:disabled) {
+	cursor: pointer;
+}
+
+button:disabled {
+	opacity: 0.75;
+}
+
+button:focus-visible {
+	outline: 1px solid var(--text-color);
+	outline-offset: 2px;
+}
+
+.button {
+	font-size: 1rem;
+	border-radius: 0.25rem;
+	padding: 0.2rem 0.8rem;
+	color: var(--button-text-color);
+	background-color: var(--button-color);
+	white-space: nowrap;
+}
+
+a.button {
+	text-decoration: none;
+	display: inline-block;
+}
+
+label {
+	display: block;
+	margin-bottom: 0.1rem;
+	font-size: 1rem;
+}
+
+/* utility classes */
+
+.visually-hidden {
+	position: absolute;
+	clip: rect(1px, 1px, 1px, 1px);
+	padding: 0;
+	border: 0;
+	height: 1px;
+	width: 1px;
+	overflow: hidden;
+	white-space: nowrap;
+}
+
+.hint {
+	color: var(--secondary-text-color);
+	font-size: 1rem;
+}
+
+.form-group {
+	margin-bottom: 1rem;
+}
+
+.error {
+	color: var(--error-color);
 }

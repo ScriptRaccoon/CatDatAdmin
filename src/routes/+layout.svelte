@@ -7,7 +7,17 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<title>CatDat Admin</title>
+	<title>CatDat Admin Page</title>
 </svelte:head>
 
-{@render children()}
+<div class="wrapper">
+	{@render children()}
+</div>
+
+<style>
+	.wrapper {
+		max-width: 600px;
+		margin-inline: auto;
+		padding-inline: 0.5rem;
+	}
+</style>

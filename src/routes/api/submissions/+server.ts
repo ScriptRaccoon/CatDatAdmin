@@ -37,7 +37,7 @@ export const POST = async (event) => {
 		return json({ error: 'Internal Server Error' }, { status: 500 })
 	}
 
-	const approve_url = `${event.url.origin}/admin/submissions`
+	const approve_url = `${event.url.origin}/submissions`
 
 	const email_text =
 		`The suggestion form has been submitted.\n\n` +

@@ -31,11 +31,14 @@
 		"vite": "^8.0.16"
 	},
 	"dependencies": {
+		"@fortawesome/free-regular-svg-icons": "^7.3.0",
+		"@fortawesome/free-solid-svg-icons": "^7.3.0",
 		"@libsql/client": "^0.17.4",
 		"@octokit/app": "^16.1.2",
 		"es6-crawler-detect": "^4.0.2",
 		"ioredis": "^5.11.1",
 		"nodemailer": "^9.0.3",
-		"sql-template-tag": "^5.2.1"
+		"sql-template-tag": "^5.2.1",
+		"svelte-fa": "^4.0.4"
 	}
 }
