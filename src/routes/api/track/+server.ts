@@ -1,8 +1,7 @@
 import { json } from '@sveltejs/kit'
-import { get_geo_data, is_bot } from './track.utils'
 import { query_app } from '$lib/server/db'
 import sql from 'sql-template-tag'
-import { is_object } from '$lib/server/utils'
+import { is_object, is_bot, get_geo_data } from '$lib/server/utils'
 import { CATDAT_URL } from '$env/static/private'
 
 type ValidBody = { device_type: string; theme: string }
@@ -13,16 +12,6 @@ const is_valid_body = (body: unknown): body is ValidBody =>
 	typeof body.device_type === 'string' &&
 	'theme' in body &&
 	typeof body.theme === 'string'
-
-export function OPTIONS() {
-	return new Response(null, {
-		headers: {
-			'Access-Control-Allow-Origin': CATDAT_URL,
-			'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-			'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-		}
-	})
-}
 
 export const POST = async (event) => {
 	if (is_bot(event.request)) return json({ error: 'Forbidden' }, { status: 403 })
@@ -49,4 +38,14 @@ export const POST = async (event) => {
 	if (err) return json({ error: 'Database error' }, { status: 500 })
 
 	return json({ message: 'Visit has been tracked' })
+}
+
+export function OPTIONS() {
+	return new Response(null, {
+		headers: {
+			'Access-Control-Allow-Origin': CATDAT_URL,
+			'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+			'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+		}
+	})
 }
