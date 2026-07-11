@@ -11,7 +11,9 @@
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"lint": "prettier --check .",
-		"format": "prettier --write ."
+		"format": "prettier --write .",
+		"db:setup": "tsx database/setup.ts",
+		"db:shell": "sqlite3 database/admin.db"
 	},
 	"devDependencies": {
 		"@sveltejs/adapter-netlify": "^6.0.4",
@@ -19,10 +21,12 @@
 		"@sveltejs/vite-plugin-svelte": "^7.1.2",
 		"@types/node": "^26.1.1",
 		"@types/nodemailer": "^8.0.1",
+		"dotenv": "^17.4.2",
 		"prettier": "^3.8.3",
 		"prettier-plugin-svelte": "^4.1.0",
 		"svelte": "^5.56.1",
 		"svelte-check": "^4.6.0",
+		"tsx": "^4.23.0",
 		"typescript": "^6.0.3",
 		"vite": "^8.0.16"
 	},
