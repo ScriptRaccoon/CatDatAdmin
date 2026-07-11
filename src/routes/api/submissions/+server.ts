@@ -2,14 +2,16 @@ import { json } from '@sveltejs/kit'
 import sql from 'sql-template-tag'
 import { redis } from '$lib/server/redis'
 import { send_email } from '$lib/server/email'
-import { APPROVAL_EMAIL, CATDAT_URL } from '$env/static/private'
+import { APPROVAL_EMAIL } from '$env/static/private'
 import { query_app } from '$lib/server/db'
+import { get_cors_headers } from '$lib/server/utils'
 
 const TITLE_MAX_LENGTH = 50
 const BODY_MAX_LENGTH = 10000
 const NAME_MAX_LENGTH = 50
 
 export const POST = async (event) => {
+	const cors_headers = get_cors_headers(event.request)
 	const ip = event.getClientAddress()
 	const key = `rate_limit_submissions:ip:${ip}`
 	const count = await redis.incr(key)
@@ -18,13 +20,15 @@ export const POST = async (event) => {
 	if (count > 5) {
 		return json(
 			{ error: 'Too many submissions. Please try again later.' },
-			{ status: 429 }
+			{ status: 429, headers: cors_headers }
 		)
 	}
 
 	const data = await parse_data(event.request)
 
-	if ('error' in data) return json({ error: data.error }, { status: 400 })
+	if ('error' in data) {
+		return json({ error: data.error }, { status: 400, headers: cors_headers })
+	}
 
 	const { title, body, url, name } = data
 
@@ -34,7 +38,10 @@ export const POST = async (event) => {
 	`)
 
 	if (err) {
-		return json({ error: 'Internal Server Error' }, { status: 500 })
+		return json(
+			{ error: 'Internal Server Error' },
+			{ status: 500, headers: cors_headers }
+		)
 	}
 
 	const approve_url = `${event.url.origin}/submissions`
@@ -54,7 +61,7 @@ export const POST = async (event) => {
 		console.error(err)
 	}
 
-	return json({ message: 'Submission successful' })
+	return json({ message: 'Submission successful' }, { headers: cors_headers })
 }
 
 async function parse_data(request: Request): Promise<
@@ -107,10 +114,12 @@ async function parse_data(request: Request): Promise<
 	return { title, body, url, name: name || null }
 }
 
-export function OPTIONS() {
+export function OPTIONS(event) {
+	const cors_headers = get_cors_headers(event.request)
+
 	return new Response(null, {
 		headers: {
-			'Access-Control-Allow-Origin': CATDAT_URL,
+			...cors_headers,
 			'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 			'Access-Control-Allow-Headers': 'Content-Type, Authorization'
 		}

@@ -1,8 +1,7 @@
 import { query_app } from '$lib/server/db'
 import sql from 'sql-template-tag'
 import { json } from '@sveltejs/kit'
-import { is_object, is_bot } from '$lib/server/utils'
-import { CATDAT_URL } from '$env/static/private'
+import { is_object, is_bot, get_cors_headers } from '$lib/server/utils'
 
 type ValidBody = { action: string; value?: string }
 
@@ -13,16 +12,22 @@ const is_valid_body = (body: unknown): body is ValidBody =>
 	(!('value' in body) || typeof body.value === 'string')
 
 export const POST = async (event) => {
-	if (is_bot(event.request)) return json({ error: 'Forbidden' }, { status: 403 })
+	const cors_headers = get_cors_headers(event.request)
+
+	if (is_bot(event.request))
+		return json({ error: 'Forbidden' }, { status: 403, headers: cors_headers })
 
 	if (event.request.headers.get('Content-Type') !== 'application/json') {
-		return json({ error: 'Invalid Request' }, { status: 400 })
+		return json({ error: 'Invalid Request' }, { status: 400, headers: cors_headers })
 	}
 
 	const body: unknown = await event.request.json()
 
 	if (!is_valid_body(body)) {
-		return json({ error: 'Invalid Request Body' }, { status: 400 })
+		return json(
+			{ error: 'Invalid Request Body' },
+			{ status: 400, headers: cors_headers }
+		)
 	}
 
 	const { action, value = null } = body
@@ -31,15 +36,18 @@ export const POST = async (event) => {
 		sql`INSERT INTO user_actions (action, value) VALUES (${action}, ${value})`
 	)
 
-	if (err) return json({ error: 'Database error' }, { status: 500 })
+	if (err)
+		return json({ error: 'Database error' }, { status: 500, headers: cors_headers })
 
-	return json({ message: 'User action has been recorded' })
+	return json({ message: 'User action has been recorded' }, { headers: cors_headers })
 }
 
-export function OPTIONS() {
+export function OPTIONS(event) {
+	const cors_headers = get_cors_headers(event.request)
+
 	return new Response(null, {
 		headers: {
-			'Access-Control-Allow-Origin': CATDAT_URL,
+			...cors_headers,
 			'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 			'Access-Control-Allow-Headers': 'Content-Type, Authorization'
 		}

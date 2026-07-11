@@ -1,8 +1,7 @@
 import { json } from '@sveltejs/kit'
 import { query_app } from '$lib/server/db'
 import sql from 'sql-template-tag'
-import { is_object, is_bot, get_geo_data } from '$lib/server/utils'
-import { CATDAT_URL } from '$env/static/private'
+import { is_object, is_bot, get_geo_data, get_cors_headers } from '$lib/server/utils'
 
 type ValidBody = { device_type: string; theme: string }
 
@@ -14,16 +13,22 @@ const is_valid_body = (body: unknown): body is ValidBody =>
 	typeof body.theme === 'string'
 
 export const POST = async (event) => {
-	if (is_bot(event.request)) return json({ error: 'Forbidden' }, { status: 403 })
+	const cors_headers = get_cors_headers(event.request)
+
+	if (is_bot(event.request))
+		return json({ error: 'Forbidden' }, { status: 403, headers: cors_headers })
 
 	if (event.request.headers.get('Content-Type') !== 'application/json') {
-		return json({ error: 'Invalid Request' }, { status: 400 })
+		return json({ error: 'Invalid Request' }, { status: 400, headers: cors_headers })
 	}
 
 	const body: unknown = await event.request.json()
 
 	if (!is_valid_body(body)) {
-		return json({ error: 'Invalid Request Body' }, { status: 400 })
+		return json(
+			{ error: 'Invalid Request Body' },
+			{ status: 400, headers: cors_headers }
+		)
 	}
 
 	const { device_type, theme } = body
@@ -35,15 +40,18 @@ export const POST = async (event) => {
 		VALUES (${theme}, ${device_type}, ${country})
 	`)
 
-	if (err) return json({ error: 'Database error' }, { status: 500 })
+	if (err)
+		return json({ error: 'Database error' }, { status: 500, headers: cors_headers })
 
-	return json({ message: 'Visit has been tracked' })
+	return json({ message: 'Visit has been tracked' }, { headers: cors_headers })
 }
 
-export function OPTIONS() {
+export function OPTIONS(event) {
+	const cors_headers = get_cors_headers(event.request)
+
 	return new Response(null, {
 		headers: {
-			'Access-Control-Allow-Origin': CATDAT_URL,
+			...cors_headers,
 			'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
 			'Access-Control-Allow-Headers': 'Content-Type, Authorization'
 		}
