@@ -16,7 +16,6 @@
 			type="password"
 			name="password"
 			id="password"
-			class="input"
 			autocomplete="off"
 			required
 		/>
