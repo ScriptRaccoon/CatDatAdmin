@@ -60,8 +60,6 @@ export const actions = {
 		const submission_id = form.get('id')
 		if (!submission_id) return fail(400, { error: 'Submission ID required' })
 
-		// TODO: first create issue on github, only then approve db
-
 		const { rows, err } = await query_app<{
 			title: string
 			body: string
@@ -106,6 +104,15 @@ export const actions = {
 			return { issue_url: issue.data.html_url }
 		} catch (err) {
 			console.error(err)
+
+			await query_app(
+				sql`
+					UPDATE submissions
+					SET approved_at = FALSE
+					WHERE id = ${submission_id}
+				`
+			)
+
 			return fail(502, { error: 'Issue could not be created' })
 		}
 	}
