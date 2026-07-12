@@ -70,7 +70,7 @@ export const actions = {
 		}>(
 			sql`
 				UPDATE submissions
-				SET approved_at = approved_at
+				SET approved_at = TRUE
 				WHERE id = ${submission_id}
 				RETURNING title, body, name, url
 			`
