@@ -13,4 +13,7 @@
 	<li>
 		<a href="/submissions">Submissions</a>
 	</li>
+	<li>
+		<a href="/user_actions">User Actions</a>
+	</li>
 </ul>
