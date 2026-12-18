@@ -62,3 +62,7 @@ function decode_base64_utf8(input: string): string {
 	const bytes = Uint8Array.from(atob(input), (c) => c.charCodeAt(0))
 	return new TextDecoder('utf-8').decode(bytes)
 }
+
+export function sleep(ms: number): Promise<void> {
+	return new Promise((resolve) => setTimeout(resolve, ms))
+}
