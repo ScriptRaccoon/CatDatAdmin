@@ -10,7 +10,7 @@ const BASE_URL = `http://localhost:${PORT}`
 
 export default defineConfig({
 	testDir: 'e2e',
-	// The login rate limit is shared by all tests (same IP), so run them serially.
+	// The database and the login rate limit are shared by all tests, so run them serially.
 	workers: 1,
 	forbidOnly: !!process.env.CI,
 	retries: process.env.CI ? 1 : 0,
@@ -22,7 +22,7 @@ export default defineConfig({
 	// The session cookie is `secure`. Chromium accepts it on http://localhost, WebKit does not.
 	projects: [{ name: 'chromium', use: devices['Desktop Chrome'] }],
 	webServer: {
-		command: `pnpm exec vite dev --mode test --port ${PORT} --strictPort`,
+		command: `pnpm db:setup && pnpm exec vite dev --mode test --port ${PORT} --strictPort`,
 		url: `${BASE_URL}/login`,
 		// Never reuse a server that may be running with the real .env
 		reuseExistingServer: false
