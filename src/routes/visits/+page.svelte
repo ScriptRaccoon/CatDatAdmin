@@ -5,7 +5,7 @@
 </script>
 
 <header>
-	<h1>Statistics</h1>
+	<h1>Visits</h1>
 	<a href="/">Home</a>
 </header>
 

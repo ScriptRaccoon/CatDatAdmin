@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Admin backend for [CatDat](https://github.com/ScriptRaccoon/CatDat), split out of the main repo in CatDat PR #278. It serves two things from one SvelteKit app (Svelte 5, runes mode forced for project files, deployed to Netlify):
 
 1. A public JSON API under `src/routes/api/` called cross-origin by the CatDat site.
-2. A password-protected admin UI (`/`, `/submissions`, `/statistics`, `/user_actions`, `/login`).
+2. A password-protected admin UI (`/`, `/submissions`, `/visits`, `/user_actions`, `/login`).
 
 ## Commands
 

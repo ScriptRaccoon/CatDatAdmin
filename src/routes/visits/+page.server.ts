@@ -79,7 +79,7 @@ export const load = async (event: PageServerLoadEvent) => {
 	])
 
 	if (err) {
-		error(500, 'Failed to load statistics')
+		error(500, 'Failed to load visits')
 	}
 
 	const [

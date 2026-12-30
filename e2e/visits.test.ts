@@ -45,7 +45,7 @@ test.beforeEach(async () => {
 
 test.afterAll(() => db.close())
 
-test('statistics summarize the tracked visits', async ({ page, request }) => {
+test('visits page summarizes the tracked visits', async ({ page, request }) => {
 	const desktop = { device_type: 'desktop', theme: 'dark', country: 'Germany' }
 	const mobile = { device_type: 'mobile', theme: 'light', country: 'France' }
 
@@ -59,8 +59,8 @@ test('statistics summarize the tracked visits', async ({ page, request }) => {
 	await add_past_visit(60, { device_type: 'tablet', theme: 'light', country: 'Italy' })
 
 	await login(page)
-	await page.getByRole('link', { name: 'Statistics' }).click()
-	await expect(page.getByRole('heading', { name: 'Statistics' })).toBeVisible()
+	await page.getByRole('link', { name: 'Visits' }).click()
+	await expect(page.getByRole('heading', { name: 'Visits', exact: true })).toBeVisible()
 
 	const summary = page.getByRole('paragraph')
 	await expect(summary).toContainText(
@@ -94,6 +94,6 @@ test('visits by crawlers are not counted', async ({ page, request }) => {
 	await track_visit(request, visit, { 'user-agent': 'Googlebot/2.1' })
 
 	await login(page)
-	await page.goto('/statistics')
+	await page.goto('/visits')
 	await expect(page.getByRole('paragraph')).toContainText('visited 1 times')
 })
