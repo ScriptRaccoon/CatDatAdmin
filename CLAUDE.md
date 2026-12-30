@@ -15,7 +15,8 @@ Package manager is pnpm.
 
 - `pnpm dev`: dev server
 - `pnpm build` / `pnpm preview`
-- `pnpm check`: svelte-check type checking (there is no test suite)
+- `pnpm check`: svelte-check type checking
+- `pnpm e2e`: Playwright tests in `e2e/` (first time: `pnpm exec playwright install chromium`)
 - `pnpm lint` / `pnpm format`: Prettier (tabs, single quotes, no semicolons, width 90)
 - `pnpm db:setup`: create tables (`database/setup.ts`, idempotent `CREATE TABLE IF NOT EXISTS`)
 - `pnpm db:shell`: sqlite3 shell on the local `database/admin.db`
@@ -41,6 +42,8 @@ Copy `.env.example` to `.env`. Local dev needs a running Redis at `REDIS_URL`. T
 **Submission flow**: CatDat POSTs to `/api/submissions`. The handler stores the row and emails `APPROVAL_EMAIL` a link to `/submissions`. Emails are only sent when `ENABLE_EMAILS=true`; otherwise they are logged to the console. The admin approves on `/submissions`, which sets `approved_at` and opens an issue on `ScriptRaccoon/CatDat` through a GitHub App (`@octokit/app`; app/installation IDs are hardcoded in `routes/submissions/+page.server.ts`, the key comes from `GITHUB_PRIVATE_KEY`). If issue creation fails, the approval is rolled back.
 
 **Uptime monitor**: the Netlify scheduled function `netlify/functions/monitor.ts` runs hourly. It only POSTs to `/api/monitor` with `Authorization: Bearer $MONITOR_SECRET`. The endpoint calls `run_monitor` (`src/lib/server/monitor.ts`), which pings the hardcoded `MONITORED_PAGES` on catdat.app. The Redis key `monitor:state` maps each failing path to `down` or `suspect`. HTTP and connection errors count as `down` right away; a timeout is only `suspect` until the page fails again in the next run. `MONITOR_EMAIL` is emailed only when pages go down or recover. The state is saved before the email is sent and restored if sending fails.
+
+**E2E tests**: Playwright starts its own dev server on port 5199 in Vite mode `test`, configured by the committed `.env.test` (own SQLite file, Redis database 15, no emails). Redis must be running. New env vars must also be added to `.env.test`, otherwise the value from `.env` is used.
 
 **Env vars** are declared in `src/env.ts` (all `static`) and read via `$app/env/private`, so every variable must exist at build time (see `.env.example`).
 
