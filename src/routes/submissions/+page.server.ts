@@ -69,7 +69,7 @@ export const actions = {
 		}>(
 			sql`
 				UPDATE submissions
-				SET approved_at = TRUE
+				SET approved_at = CURRENT_TIMESTAMP
 				WHERE id = ${submission_id}
 				RETURNING title, body, name, url
 			`
@@ -109,7 +109,7 @@ export const actions = {
 			await query_app(
 				sql`
 					UPDATE submissions
-					SET approved_at = FALSE
+					SET approved_at = NULL
 					WHERE id = ${submission_id}
 				`
 			)
