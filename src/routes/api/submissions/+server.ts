@@ -4,12 +4,13 @@ import { send_email } from '#lib/server/email.ts'
 import { APPROVAL_EMAIL } from '$app/env/private'
 import { query_app } from '#lib/server/db.ts'
 import { get_cors_headers } from '#lib/server/utils.ts'
+import type { RequestEvent } from './$types'
 
 const TITLE_MAX_LENGTH = 50
 const BODY_MAX_LENGTH = 10000
 const NAME_MAX_LENGTH = 50
 
-export const POST = async (event) => {
+export const POST = async (event: RequestEvent) => {
 	const cors_headers = get_cors_headers(event.request)
 	const ip = event.getClientAddress()
 	const key = `rate_limit_submissions:ip:${ip}`
@@ -116,7 +117,7 @@ async function parse_data(request: Request): Promise<
 	return { title, body, url, name: name || null }
 }
 
-export function OPTIONS(event) {
+export function OPTIONS(event: RequestEvent) {
 	const cors_headers = get_cors_headers(event.request)
 
 	return new Response(null, {

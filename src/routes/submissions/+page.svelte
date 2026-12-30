@@ -71,7 +71,7 @@
 				</li>
 			</ul>
 
-			<form class="actions" method="POST" use:enhance>
+			<form class="actions" method="POST" {@attach enhance()}>
 				<input type="hidden" name="id" value={submission.id} />
 				{#if !submission.approved_at}
 					<button class="button" formaction="?/approve"> Approve</button>

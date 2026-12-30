@@ -4,6 +4,7 @@ import sql from 'sql-template-tag'
 import { App } from '@octokit/app'
 import { GITHUB_PRIVATE_KEY } from '$app/env/private'
 import { has_session } from '#lib/server/sessions.ts'
+import type { PageServerLoadEvent, RequestEvent } from './$types'
 
 export const prerender = false
 
@@ -12,7 +13,7 @@ const GITHUB_INSTALLATION_ID = '122747163'
 const GITHUB_OWNER = 'ScriptRaccoon'
 const GITHUB_REPO = 'CatDat'
 
-export const load = async (event) => {
+export const load = async (event: PageServerLoadEvent) => {
 	if (!has_session(event)) redirect(307, '/login')
 
 	const { rows: submissions, err } = await query_app<{
@@ -37,7 +38,7 @@ export const load = async (event) => {
 }
 
 export const actions = {
-	delete: async (event) => {
+	delete: async (event: RequestEvent) => {
 		if (!has_session(event)) redirect(307, '/login')
 
 		const form = await event.request.formData()
@@ -51,7 +52,7 @@ export const actions = {
 		if (err) return fail(500, { error: 'Failed to delete submission' })
 	},
 
-	approve: async (event) => {
+	approve: async (event: RequestEvent) => {
 		if (!has_session(event)) redirect(307, '/login')
 
 		if (!GITHUB_PRIVATE_KEY) return fail(401, { error: 'Unauthorized' })

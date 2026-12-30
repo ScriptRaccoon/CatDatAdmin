@@ -1,6 +1,7 @@
 import { query_app } from '#lib/server/db.ts'
 import sql from 'sql-template-tag'
 import { is_object, is_bot, get_cors_headers } from '#lib/server/utils.ts'
+import type { RequestEvent } from './$types'
 
 type ValidBody = { action: string; value?: string }
 
@@ -10,7 +11,7 @@ const is_valid_body = (body: unknown): body is ValidBody =>
 	typeof body.action === 'string' &&
 	(!('value' in body) || typeof body.value === 'string')
 
-export const POST = async (event) => {
+export const POST = async (event: RequestEvent) => {
 	const cors_headers = get_cors_headers(event.request)
 
 	if (is_bot(event.request))
@@ -53,7 +54,7 @@ export const POST = async (event) => {
 	)
 }
 
-export function OPTIONS(event) {
+export function OPTIONS(event: RequestEvent) {
 	const cors_headers = get_cors_headers(event.request)
 
 	return new Response(null, {

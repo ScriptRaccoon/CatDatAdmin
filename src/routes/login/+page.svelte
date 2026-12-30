@@ -9,7 +9,7 @@
 	<h1>Login</h1>
 </header>
 
-<form action="?/login" method="POST" use:enhance>
+<form action="?/login" method="POST" {@attach enhance()}>
 	<div class="form-group">
 		<label for="password">Password</label>
 		<input
