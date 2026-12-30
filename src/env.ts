@@ -10,6 +10,7 @@ export const variables = defineEnvVars({
 	EMAIL_ADDRESS: { static: true },
 	EMAIL_PASSWORD: { static: true },
 	ENABLE_EMAILS: { static: true },
+	ENABLE_ISSUES: { static: true },
 	MONITOR_EMAIL: { static: true },
 	REDIS_URL: { static: true },
 	CATDAT_URL: { static: true }

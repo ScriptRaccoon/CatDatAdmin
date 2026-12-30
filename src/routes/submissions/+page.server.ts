@@ -1,17 +1,11 @@
 import { error, fail, redirect } from '@sveltejs/kit'
 import { query_app } from '#lib/server/db.ts'
 import sql from 'sql-template-tag'
-import { App } from '@octokit/app'
-import { GITHUB_PRIVATE_KEY } from '$app/env/private'
+import { create_issue } from '#lib/server/github.ts'
 import { has_session } from '#lib/server/sessions.ts'
 import type { PageServerLoadEvent, RequestEvent } from './$types'
 
 export const prerender = false
-
-const GITHUB_APP_ID = '3330448'
-const GITHUB_INSTALLATION_ID = '122747163'
-const GITHUB_OWNER = 'ScriptRaccoon'
-const GITHUB_REPO = 'CatDat'
 
 export const load = async (event: PageServerLoadEvent) => {
 	if (!has_session(event)) redirect(307, '/login')
@@ -55,8 +49,6 @@ export const actions = {
 	approve: async (event: RequestEvent) => {
 		if (!has_session(event)) redirect(307, '/login')
 
-		if (!GITHUB_PRIVATE_KEY) return fail(401, { error: 'Unauthorized' })
-
 		const form = await event.request.formData()
 		const submission_id = form.get('id')
 		if (!submission_id) return fail(400, { error: 'Submission ID required' })
@@ -79,11 +71,6 @@ export const actions = {
 
 		const { title, body, name, url } = rows[0]
 
-		const app = new App({
-			appId: GITHUB_APP_ID,
-			privateKey: GITHUB_PRIVATE_KEY
-		})
-
 		const footer = name
 			? `This issue has been created by **${name}** via the submission form on ${url}`
 			: `This issue has been created via the submission form on ${url}`
@@ -91,18 +78,8 @@ export const actions = {
 		const full_body = `${body}\n\n---\n${footer}`
 
 		try {
-			const octokit = await app.getInstallationOctokit(
-				Number(GITHUB_INSTALLATION_ID)
-			)
-
-			const issue = await octokit.request('POST /repos/{owner}/{repo}/issues', {
-				owner: GITHUB_OWNER,
-				repo: GITHUB_REPO,
-				title,
-				body: full_body
-			})
-
-			return { issue_url: issue.data.html_url }
+			const issue_url = await create_issue({ title, body: full_body })
+			return { issue_url }
 		} catch (err) {
 			console.error(err)
 
