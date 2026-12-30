@@ -8,7 +8,11 @@ export default async () => {
 	try {
 		const res = await fetch(`${process.env.URL}/api/monitor`, {
 			method: 'POST',
-			headers: { Authorization: `Bearer ${process.env.MONITOR_SECRET}` }
+			headers: {
+				'Authorization': `Bearer ${process.env.MONITOR_SECRET}`,
+				// without this, SvelteKit's CSRF check rejects the request with a 403
+				'Content-Type': 'application/json'
+			}
 		})
 		console.info('Monitor:', res.status, await res.text())
 	} catch (err) {

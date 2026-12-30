@@ -20,25 +20,35 @@ const MONITORED_PAGES = [
 
 const TIMEOUT_MS = 5_000
 const RETRY_DELAY_MS = 3_000
-const DOWN_KEY = 'monitor:down'
+const STATE_KEY = 'monitor:state'
+
+// Failing pages only. A page is "suspect" after its first timeout,
+// and "down" after any other error or a failure in the next run.
+type State = Record<string, 'suspect' | 'down'>
 
 export async function run_monitor() {
 	const results = await Promise.all(MONITORED_PAGES.map(check_page))
 
-	const stored = await redis.get(DOWN_KEY)
-	const previously_down = new Set<string>(stored ? JSON.parse(stored) : [])
+	const stored = await redis.get(STATE_KEY)
+	const old_state: State = stored ? JSON.parse(stored) : {}
+	const new_state: State = {}
 
-	const newly_down = results.filter((r) => !r.ok && !previously_down.has(r.path))
-	const recovered = results.filter((r) => r.ok && previously_down.has(r.path))
+	for (const { path, ok, timed_out } of results) {
+		if (ok) continue
+		new_state[path] = timed_out && !old_state[path] ? 'suspect' : 'down'
+	}
 
-	const down = results.filter((r) => !r.ok)
+	const down = results.filter((r) => new_state[r.path] === 'down')
+	const newly_down = down.filter((r) => old_state[r.path] !== 'down')
+	const recovered = results.filter((r) => r.ok && old_state[r.path] === 'down')
 
-	const changed = newly_down.length > 0 || recovered.length > 0
-	const alert_sent = changed ? await send_alert(down, newly_down, recovered) : true
+	// save first, so that the state is not lost if the function is stopped while sending
+	await redis.set(STATE_KEY, JSON.stringify(new_state))
 
-	// only save the new state once the alert is out, so a failed email is retried next run
-	if (alert_sent) {
-		await redis.set(DOWN_KEY, JSON.stringify(down.map((r) => r.path)))
+	if (newly_down.length > 0 || recovered.length > 0) {
+		const alert_sent = await send_alert(down, newly_down, recovered)
+		// restore the old state, so that a failed email is retried next run
+		if (!alert_sent) await redis.set(STATE_KEY, JSON.stringify(old_state))
 	}
 
 	return {
@@ -51,6 +61,7 @@ export async function run_monitor() {
 type CheckResult = {
 	path: string
 	ok: boolean
+	timed_out: boolean
 	status: number | null
 	error: string | null
 }
@@ -69,10 +80,11 @@ async function ping(path: string): Promise<CheckResult> {
 			headers: { 'User-Agent': 'CatDat-Monitor' }
 		})
 		await res.body?.cancel() // body is not needed, free the connection
-		return { path, ok: res.ok, status: res.status, error: null }
+		return { path, ok: res.ok, timed_out: false, status: res.status, error: null }
 	} catch (err) {
 		const error = err instanceof Error ? err.message : String(err)
-		return { path, ok: false, status: null, error }
+		const timed_out = err instanceof Error && err.name === 'TimeoutError'
+		return { path, ok: false, timed_out, status: null, error }
 	}
 }
 
@@ -81,9 +93,7 @@ async function send_alert(
 	newly_down: CheckResult[],
 	recovered: CheckResult[]
 ): Promise<boolean> {
-	const subject = down.length
-		? `CatDat – ${down.length} page(s) down`
-		: 'CatDat – all pages up again'
+	const subject = `CatDat – ${down.length} page(s) down, ${recovered.length} recovered`
 
 	const lines: string[] = []
 
