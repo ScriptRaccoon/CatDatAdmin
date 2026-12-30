@@ -1,7 +1,7 @@
-import { MONITOR_EMAIL } from '$env/static/private'
-import { redis } from '$lib/server/redis'
-import { send_email } from '$lib/server/email'
-import { sleep } from '$lib/server/utils'
+import { MONITOR_EMAIL } from '$app/env/private'
+import { redis } from '#lib/server/redis.ts'
+import { send_email } from '#lib/server/email.ts'
+import { sleep } from '#lib/server/utils.ts'
 
 const BASE_URL = 'https://catdat.app'
 

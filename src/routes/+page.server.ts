@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit'
-import { has_session } from '$lib/server/sessions'
+import { has_session } from '#lib/server/sessions.ts'
 
 export const prerender = false
 

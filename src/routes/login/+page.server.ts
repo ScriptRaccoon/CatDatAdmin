@@ -1,8 +1,8 @@
-import { ADMIN_PAGE_PASSWORD } from '$env/static/private'
+import { ADMIN_PAGE_PASSWORD } from '$app/env/private'
 import { fail, redirect } from '@sveltejs/kit'
 import type { Actions } from './$types'
-import { redis } from '$lib/server/redis'
-import { create_session } from '$lib/server/sessions'
+import { redis } from '#lib/server/redis.ts'
+import { create_session } from '#lib/server/sessions.ts'
 
 export const prerender = false
 

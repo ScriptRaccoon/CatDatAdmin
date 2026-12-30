@@ -42,7 +42,7 @@ Copy `.env.example` to `.env`. Local dev needs a running Redis at `REDIS_URL`. T
 
 **Uptime monitor**: the Netlify scheduled function `netlify/functions/monitor.ts` runs hourly. It only POSTs to `/api/monitor` with `Authorization: Bearer $MONITOR_SECRET`. The endpoint calls `run_monitor` (`src/lib/server/monitor.ts`), which pings the hardcoded `MONITORED_PAGES` on catdat.app. It stores the list of failing paths as JSON in the Redis key `monitor:down` and emails `MONITOR_EMAIL` only when pages go down or recover.
 
-**Env vars** are read via `$env/static/private`, so every variable must exist at build time (see `.env.example`).
+**Env vars** are declared in `src/env.ts` (all `static`) and read via `$app/env/private`, so every variable must exist at build time (see `.env.example`).
 
 ## Conventions
 

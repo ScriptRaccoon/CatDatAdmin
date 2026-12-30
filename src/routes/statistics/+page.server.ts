@@ -1,7 +1,7 @@
-import { batch_app } from '$lib/server/db'
+import { batch_app } from '#lib/server/db.ts'
 import { error } from '@sveltejs/kit'
 import sql from 'sql-template-tag'
-import { has_session } from '$lib/server/sessions'
+import { has_session } from '#lib/server/sessions.ts'
 import { redirect } from '@sveltejs/kit'
 
 export const prerender = false

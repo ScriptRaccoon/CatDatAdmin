@@ -1,10 +1,9 @@
-import { json } from '@sveltejs/kit'
 import sql from 'sql-template-tag'
-import { redis } from '$lib/server/redis'
-import { send_email } from '$lib/server/email'
-import { APPROVAL_EMAIL } from '$env/static/private'
-import { query_app } from '$lib/server/db'
-import { get_cors_headers } from '$lib/server/utils'
+import { redis } from '#lib/server/redis.ts'
+import { send_email } from '#lib/server/email.ts'
+import { APPROVAL_EMAIL } from '$app/env/private'
+import { query_app } from '#lib/server/db.ts'
+import { get_cors_headers } from '#lib/server/utils.ts'
 
 const TITLE_MAX_LENGTH = 50
 const BODY_MAX_LENGTH = 10000
@@ -18,7 +17,7 @@ export const POST = async (event) => {
 	if (count === 1) await redis.expire(key, 60 * 30)
 
 	if (count > 5) {
-		return json(
+		return Response.json(
 			{ error: 'Too many submissions. Please try again later.' },
 			{ status: 429, headers: cors_headers }
 		)
@@ -27,7 +26,10 @@ export const POST = async (event) => {
 	const data = await parse_data(event.request)
 
 	if ('error' in data) {
-		return json({ error: data.error }, { status: 400, headers: cors_headers })
+		return Response.json(
+			{ error: data.error },
+			{ status: 400, headers: cors_headers }
+		)
 	}
 
 	const { title, body, url, name } = data
@@ -38,7 +40,7 @@ export const POST = async (event) => {
 	`)
 
 	if (err) {
-		return json(
+		return Response.json(
 			{ error: 'Internal Server Error' },
 			{ status: 500, headers: cors_headers }
 		)
@@ -61,7 +63,7 @@ export const POST = async (event) => {
 		console.error(err)
 	}
 
-	return json({ message: 'Submission successful' }, { headers: cors_headers })
+	return Response.json({ message: 'Submission successful' }, { headers: cors_headers })
 }
 
 async function parse_data(request: Request): Promise<

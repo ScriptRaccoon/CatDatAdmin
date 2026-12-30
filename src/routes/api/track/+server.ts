@@ -1,7 +1,6 @@
-import { json } from '@sveltejs/kit'
-import { query_app } from '$lib/server/db'
+import { query_app } from '#lib/server/db.ts'
 import sql from 'sql-template-tag'
-import { is_object, is_bot, get_geo_data, get_cors_headers } from '$lib/server/utils'
+import { is_object, is_bot, get_geo_data, get_cors_headers } from '#lib/server/utils.ts'
 
 type ValidBody = { device_type: string; theme: string }
 
@@ -16,16 +15,22 @@ export const POST = async (event) => {
 	const cors_headers = get_cors_headers(event.request)
 
 	if (is_bot(event.request))
-		return json({ error: 'Forbidden' }, { status: 403, headers: cors_headers })
+		return Response.json(
+			{ error: 'Forbidden' },
+			{ status: 403, headers: cors_headers }
+		)
 
 	if (event.request.headers.get('Content-Type') !== 'application/json') {
-		return json({ error: 'Invalid Request' }, { status: 400, headers: cors_headers })
+		return Response.json(
+			{ error: 'Invalid Request' },
+			{ status: 400, headers: cors_headers }
+		)
 	}
 
 	const body: unknown = await event.request.json()
 
 	if (!is_valid_body(body)) {
-		return json(
+		return Response.json(
 			{ error: 'Invalid Request Body' },
 			{ status: 400, headers: cors_headers }
 		)
@@ -41,9 +46,12 @@ export const POST = async (event) => {
 	`)
 
 	if (err)
-		return json({ error: 'Database error' }, { status: 500, headers: cors_headers })
+		return Response.json(
+			{ error: 'Database error' },
+			{ status: 500, headers: cors_headers }
+		)
 
-	return json({ message: 'Visit has been tracked' }, { headers: cors_headers })
+	return Response.json({ message: 'Visit has been tracked' }, { headers: cors_headers })
 }
 
 export function OPTIONS(event) {

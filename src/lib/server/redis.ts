@@ -1,5 +1,5 @@
-import { dev } from '$app/environment'
-import { REDIS_URL } from '$env/static/private'
+import { dev } from '$app/env'
+import { REDIS_URL } from '$app/env/private'
 import Redis from 'ioredis'
 
 if (!REDIS_URL) throw new Error('Redis URL is missing')

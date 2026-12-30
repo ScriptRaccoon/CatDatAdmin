@@ -1,5 +1,5 @@
 import { Crawler } from 'es6-crawler-detect'
-import { CATDAT_URL } from '$env/static/private'
+import { CATDAT_URL } from '$app/env/private'
 
 export function is_object(obj: unknown): obj is Record<string, unknown> {
 	return obj != null && obj.constructor.name === 'Object'

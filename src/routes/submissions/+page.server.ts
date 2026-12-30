@@ -1,9 +1,9 @@
 import { error, fail, redirect } from '@sveltejs/kit'
-import { query_app } from '$lib/server/db'
+import { query_app } from '#lib/server/db.ts'
 import sql from 'sql-template-tag'
 import { App } from '@octokit/app'
-import { GITHUB_PRIVATE_KEY } from '$env/static/private'
-import { has_session } from '$lib/server/sessions'
+import { GITHUB_PRIVATE_KEY } from '$app/env/private'
+import { has_session } from '#lib/server/sessions.ts'
 
 export const prerender = false
 

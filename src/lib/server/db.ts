@@ -1,6 +1,6 @@
 import { createClient, type LibsqlError } from '@libsql/client'
-import type { Arrayed } from '$lib/types'
-import { DB_AUTH_TOKEN, DB_URL } from '$env/static/private'
+import type { Arrayed } from '#lib/types.ts'
+import { DB_AUTH_TOKEN, DB_URL } from '$app/env/private'
 
 const db = createClient({
 	url: DB_URL,

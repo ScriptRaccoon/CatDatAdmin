@@ -1,4 +1,4 @@
-import { EMAIL_ADDRESS, EMAIL_PASSWORD, ENABLE_EMAILS } from '$env/static/private'
+import { EMAIL_ADDRESS, EMAIL_PASSWORD, ENABLE_EMAILS } from '$app/env/private'
 import nodemailer from 'nodemailer'
 
 type Email = {
