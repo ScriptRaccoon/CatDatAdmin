@@ -1,2 +1,2 @@
 #!/bin/sh
-pnpm lint && pnpm check
+pnpm lint && pnpm check && pnpm e2e
