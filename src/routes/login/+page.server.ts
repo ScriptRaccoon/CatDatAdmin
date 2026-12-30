@@ -7,7 +7,7 @@ import { create_session } from '#lib/server/sessions.ts'
 export const prerender = false
 
 export const actions: Actions = {
-	login: async (event) => {
+	default: async (event) => {
 		const ip = event.getClientAddress()
 		const key = `rate_limit_admin_login:ip:${ip}`
 		const count = Number((await redis.get(key)) ?? 0)
