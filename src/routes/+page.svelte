@@ -8,7 +8,7 @@
 
 <ul>
 	<li>
-		<a href="/statistics">Statistics</a>
+		<a href="/visits">Visits</a>
 	</li>
 	<li>
 		<a href="/submissions">Submissions</a>

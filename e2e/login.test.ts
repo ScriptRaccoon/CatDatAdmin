@@ -27,7 +27,7 @@ async function fail_login(page: Page, times: number) {
 	}
 }
 
-const MENU_ITEMS = ['Statistics', 'Submissions', 'User Actions']
+const MENU_ITEMS = ['Visits', 'Submissions', 'User Actions']
 
 /** The menu is only shown to logged in admins. */
 async function expect_menu(page: Page) {
@@ -45,7 +45,7 @@ async function expect_login_page(page: Page) {
 	}
 }
 
-for (const path of ['/', '/submissions', '/statistics', '/user_actions']) {
+for (const path of ['/', '/submissions', '/visits', '/user_actions']) {
 	test(`${path} redirects to the login page without a session`, async ({ page }) => {
 		await page.goto(path)
 		await expect_login_page(page)
