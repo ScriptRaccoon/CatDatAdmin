@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import Redis from 'ioredis'
+import { PASSWORD, submit_password } from './helpers.ts'
 
-const PASSWORD = process.env.ADMIN_PAGE_PASSWORD!
 const MAX_FAILED_ATTEMPTS = 5
 
 const redis = new Redis(process.env.REDIS_URL!)
@@ -17,14 +17,6 @@ test.afterAll(async () => {
 	await reset_rate_limit()
 	await redis.quit()
 })
-
-/** Submits the login form and waits for the response. */
-async function submit_password(page: Page, password: string) {
-	await page.getByLabel('Password').fill(password)
-	const response = page.waitForResponse((res) => res.request().method() === 'POST')
-	await page.getByRole('button', { name: 'Login' }).click()
-	await response
-}
 
 /** Enters a wrong password several times, expecting the regular error each time. */
 async function fail_login(page: Page, times: number) {
