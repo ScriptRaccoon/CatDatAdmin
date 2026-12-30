@@ -18,7 +18,7 @@ Package manager is pnpm.
 - `pnpm check`: svelte-check type checking
 - `pnpm e2e`: Playwright tests in `e2e/` (first time: `pnpm exec playwright install chromium`)
 - `pnpm lint` / `pnpm format`: Prettier (tabs, single quotes, no semicolons, width 90)
-- `git push` runs `pnpm lint` and `pnpm check` first (`.githooks/pre-push`)
+- `git push` runs `pnpm lint`, `pnpm check` and `pnpm e2e` first (`.githooks/pre-push`), so Redis must be running
 - `pnpm db:setup`: create tables (`database/setup.ts`, idempotent `CREATE TABLE IF NOT EXISTS`)
 - `pnpm db:shell`: sqlite3 shell on the local `database/admin.db`
 
